@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>올팍 찾아줌 | 올림픽공원 유실물 찾기</title>
+<meta name="description" content="올림픽공원과 미사경정공원에 접수된 유실물을 특징 몇 가지로 대조하고, 보관 기한과 경찰 이관 일정까지 확인하는 서비스">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#find" data-nav="find">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M10.5 3a7.5 7.5 0 1 1-4.6 13.4l-2.3 2.3a1 1 0 0 1-1.4-1.4l2.3-2.3A7.5 7.5 0 0 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-text"><b>올팍 찾아줌</b><i>올림픽공원 유실물 찾기</i></span>
+    </a>
+    <nav class="tabs" role="tablist" aria-label="주요 화면">
+      <button class="tab is-on" data-nav="find" role="tab">분실물 찾기</button>
+      <button class="tab" data-nav="keep" role="tab">보관 기한</button>
+      <button class="tab" data-nav="insight" role="tab">공원 현황</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+
+  <!-- ================= 화면 1: 분실물 찾기 ================= -->
+  <section id="view-find" class="view is-on">
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">올림픽공원 안내센터, 미사경정공원 유실물센터 공고 연동</p>
+        <h1>잃어버린 물건,<br>몇 가지만 적으면 후보를 찾아드려요</h1>
+        <p class="lede">종류와 잃어버린 곳, 날짜를 적으면 접수된 유실물 <b>600건</b>과 대조해<br class="pc">비슷한 순서대로 보여드립니다. 확인이 끝나면 보관 장소와 남은 기한도 알려드려요.</p>
+        <ul class="hero-points">
+          <li>공원 2곳, 시설 7곳의 접수 기록을 한 번에</li>
+          <li>소유 확인 질문을 통과해야 상세 정보 공개</li>
+          <li>보관 만료와 경찰 이관일 자동 계산</li>
+        </ul>
+      </div>
+
+      <form class="panel search" id="searchForm" autocomplete="off">
+        <div class="search-head">
+          <h2>어떤 물건인가요?</h2>
+          <span class="search-state" id="dataStamp"></span>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span>물건 종류</span>
+            <select id="fCat"><option value="">잘 모르겠어요</option></select>
+          </label>
+          <label class="field">
+            <span>색상</span>
+            <select id="fColor"><option value="">선택 안 함</option></select>
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span>잃어버린 곳</span>
+            <select id="fZone"><option value="">기억나지 않아요</option></select>
+          </label>
+          <label class="field">
+            <span>잃어버린 날짜 <em>예: 2026-11-18</em></span>
+            <span class="date-wrap">
+              <input type="text" id="fDate" placeholder="2026-11-18" inputmode="numeric" autocomplete="off">
+              <button type="button" class="date-btn" id="btnDatePick" aria-label="달력에서 고르기">
+                <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M7 3v2M17 3v2M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </button>
+              <input type="date" id="fDateNative" class="native-date" tabindex="-1" aria-hidden="true">
+            </span>
+          </label>
+        </div>
+        <label class="field">
+          <span>이름이나 특징 <em>선택</em></span>
+          <input type="text" id="fText" placeholder="예: 갈색 반지갑, 에어팟, 검은 우산">
+        </label>
+        <div class="search-actions">
+          <button type="submit" class="btn primary big" id="btnSearch">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 1 1-4.6 13.4l-2.3 2.3a1 1 0 0 1-1.4-1.4l2.3-2.3A7.5 7.5 0 0 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z" fill="currentColor"/></svg>
+            유실물 찾기
+          </button>
+          <button type="button" class="btn ghost" id="btnReset">입력 지우기</button>
+        </div>
+        <p class="search-note">접수 기록에 없는 물건은 알림을 등록해 두면 나중에 올라올 때 알려드려요.</p>
+      </form>
+    </div>
+
+    <section class="results" id="results" hidden>
+      <div class="results-head">
+        <h2 id="resultsTitle">비슷한 유실물</h2>
+        <p id="resultsSub"></p>
+      </div>
+      <div class="cand-list" id="candList"></div>
+      <div class="empty" id="resultsEmpty" hidden>
+        <p class="empty-title">조건에 맞는 접수 기록이 없어요</p>
+        <p>종류를 바꾸거나 날짜 범위를 넓혀 보세요. 지금 조건으로 알림을 등록하면 새 기록이 올라올 때 알려드립니다.</p>
+        <button class="btn primary" id="btnAlertEmpty">이 조건으로 알림 등록</button>
+      </div>
+    </section>
+
+    <section class="recent" id="recentBlock">
+      <div class="results-head">
+        <h2>최근에 접수된 유실물</h2>
+        <p>공원과 안내센터가 새로 올린 기록입니다.</p>
+      </div>
+      <div class="recent-grid" id="recentGrid"></div>
+    </section>
+  </section>
+
+  <!-- ================= 화면 2: 보관 기한 ================= -->
+  <section id="view-keep" class="view">
+    <div class="page-head">
+      <h1>보관 기한과 이관 일정</h1>
+      <p>접수일과 품목 기준으로 보관 만료일, 경찰 이관 시점을 계산합니다. 알림을 등록해 두면 기한이 다가올 때 알려드려요.</p>
+    </div>
+
+    <div class="keep-top">
+      <div class="panel next-transfer" id="nextTransfer"></div>
+      <div class="panel alert-setting">
+        <h3>알림 받기</h3>
+        <p>새 유실물이 올라오거나 보관 기한이 다가오면 알려드립니다.</p>
+        <label class="field">
+          <span>메일 주소 <em>선택</em></span>
+          <input type="email" id="alertEmail" placeholder="me@example.com">
+        </label>
+        <label class="switch">
+          <input type="checkbox" id="alertPush">
+          <span class="switch-ui" aria-hidden="true"></span>
+          <span class="switch-text">브라우저 알림 허용</span>
+        </label>
+        <button class="btn primary" id="btnSaveAlertSetting">설정 저장</button>
+        <p class="hint">시제품에서는 설정이 이 브라우저에 저장됩니다. 운영 단계에서는 하루 한 번 새 공고를 수집해 등록한 메일로 알림을 보냅니다.</p>
+        <p class="tiny" id="alertSettingState"></p>
+      </div>
+    </div>
+
+    <h2 class="sec-title">내가 등록한 알림 <span id="alertCount"></span></h2>
+    <div class="alert-list" id="alertList"></div>
+    <div class="empty" id="alertEmpty">
+      <p class="empty-title">아직 등록한 알림이 없어요</p>
+      <p>분실물 찾기에서 후보를 확인하거나 조건을 저장하면 여기에 보관 기한과 함께 표시됩니다.</p>
+      <button class="btn primary" data-nav="find">분실물 찾기로 이동</button>
+    </div>
+
+    <h2 class="sec-title">보관 기준</h2>
+    <div class="panel policy" id="policyBox"></div>
+  </section>
+
+  <!-- ================= 화면 3: 공원 현황 ================= -->
+  <section id="view-insight" class="view">
+    <div class="page-head">
+      <h1>공원 현황</h1>
+      <p>접수 기록 600건을 정리한 통계와 실시간 주차 현황입니다. 안내센터와 관리 부서가 인력과 보관 공간을 계획할 때 쓰는 화면입니다.</p>
+    </div>
+
+    <div class="kpi-row" id="kpiRow"></div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-head"><h3>품목 유형</h3><span>상위 8개</span></div>
+        <div class="bars" id="catBars"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>많이 잃어버리는 곳</h3><span>상위 8개</span></div>
+        <div class="bars" id="zoneBars"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel parking" id="parkingCard">
+        <div class="panel-head"><h3>실시간 주차 현황</h3><span id="parkingState">불러오는 중</span></div>
+        <div class="parking-body">
+          <div class="parking-num"><b id="parkingSum">-</b><i>대</i></div>
+          <p id="parkingDesc">한국체육산업개발 실시간 주차 API에서 받아옵니다.</p>
+          <p class="parking-note">기관 API가 제공하는 값은 공원 전체 집계 하나이며, 구역별 잔여 면수는 공개되지 않습니다. 구역별 혼잡도는 추가 개방이 필요한 데이터로 제안합니다.</p>
+        </div>
+        <div class="parking-foot">
+          <span id="parkingTime"></span>
+          <a href="https://www.ksponco.or.kr/online/main/parkingorsApi.do?apiKey=PARKING21803504" target="_blank" rel="noopener">원본 응답 보기</a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>경찰 이관 기록</h3><span>2026년</span></div>
+        <ol class="timeline" id="transferTimeline"></ol>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h3>불러온 공개 데이터</h3><span>2026년 11월 27일 수집</span></div>
+      <table class="src-table">
+        <thead><tr><th>데이터</th><th>형태</th><th>확인한 내용</th></tr></thead>
+        <tbody id="srcRows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <b>올팍 찾아줌</b>
+      <p>한국체육산업개발이 공개한 유실물 공고와 안내 자료를 정리해 만든 시제품입니다. 실제 반환은 각 안내센터에서 진행합니다.</p>
+    </div>
+    <div class="foot-meta">
+      <span>데이터 수집 2026년 11월 27일</span>
+      <span>공고 444건, 접수 기록 600건</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= 소유 확인 모달 ================= -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-back" data-close="modal"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <button class="modal-x" data-close="modal" aria-label="닫기">
+      <svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div id="gateBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
