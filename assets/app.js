@@ -170,6 +170,10 @@
       .sort(function (a, b) { return b.s - a.s || (b.it.date || "").localeCompare(a.it.date || ""); });
 
     renderResults(scored, q);
+    if (e) {
+      var resBox = $("#results");
+      if (resBox) setTimeout(function () { resBox.scrollIntoView({ behavior: "smooth", block: "start" }); }, 40);
+    }
   }
 
   function renderResults(list, q) {
